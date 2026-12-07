@@ -1,0 +1,32 @@
+name: ChatGPT source fetch
+
+on:
+  push:
+    branches:
+      - chatgpt-source-fetch-20261207
+
+jobs:
+  fetch-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install downloader
+        run: python -m pip install --upgrade yt-dlp
+
+      - name: Download public match highlights
+        run: |
+          yt-dlp \
+            -f "bestvideo[ext=mp4][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4][height<=1080]/best[height<=1080]" \
+            --merge-output-format mp4 \
+            --no-playlist \
+            -o "bursaspor-boluspor-highlights.%(ext)s" \
+            "https://www.youtube.com/watch?v=lKyKVKNwO4s"
+          ls -lah
+
+      - name: Upload source clip
+        uses: actions/upload-artifact@v4
+        with:
+          name: bursaspor-source-video
+          path: bursaspor-boluspor-highlights.mp4
+          if-no-files-found: error
+          retention-days: 1
